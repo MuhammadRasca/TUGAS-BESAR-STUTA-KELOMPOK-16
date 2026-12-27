@@ -185,5 +185,3 @@ int main() {
     return 0;
 }
 ```[cite: 17]
-
-Kalau kamu mau **benar-benar kosong** (baik mahasiswa maupun mata kuliah), cukup hapus blok `InfoMatakuliah` dan `insertLastChild` di dalam `seedData`.
