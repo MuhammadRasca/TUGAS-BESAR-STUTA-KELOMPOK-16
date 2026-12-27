@@ -1,15 +1,41 @@
 #include "mll.h"
+#include <limits>
 
 void seedData(ListMLL &kampus) {
-    // Data awal mahasiswa (parent) dikosongkan sesuai permintaan.
-    // Tambahkan mahasiswa lewat menu 1 ([a] Tambah Mahasiswa).
-
-    InfoMatakuliah mk1; mk1.kodeMK = "MK001"; mk1.namaMK = "Algoritma"; mk1.sks = 3; mk1.kapasitas = 40;
-    InfoMatakuliah mk2; mk2.kodeMK = "MK002"; mk2.namaMK = "Basis Data"; mk2.sks = 3; mk2.kapasitas = 40;
-    InfoMatakuliah mk3; mk3.kodeMK = "MK003"; mk3.namaMK = "Struktur Data"; mk3.sks = 4; mk3.kapasitas = 35;
+    InfoMatakuliah mk1{"MK001", "Algoritma", 3, 40};
+    InfoMatakuliah mk2{"MK002", "Basis Data", 3, 40};
+    InfoMatakuliah mk3{"MK003", "Struktur Data", 4, 35};
     insertLastChild(kampus, mk1);
     insertLastChild(kampus, mk2);
     insertLastChild(kampus, mk3);
+}
+
+int readInt(const string &prompt) {
+    int val;
+    while (true) {
+        cout << prompt;
+        if (cin >> val) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return val;
+        }
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Input harus berupa angka.\n";
+    }
+}
+
+double readDouble(const string &prompt) {
+    double val;
+    while (true) {
+        cout << prompt;
+        if (cin >> val) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return val;
+        }
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Input harus berupa angka desimal.\n";
+    }
 }
 
 int main() {
@@ -41,24 +67,22 @@ int main() {
         cout << "19. [s] Edit Relasi KRS (Ganti Mata Kuliah)\n";
         cout << "20. [+] Hitung & Perbarui IPK Mahasiswa berdasarkan Nilai KRS\n";
         cout << "0.  Keluar\n";
-        cout << "Pilih: ";
-        cin >> pilihan;
-        cin.ignore();
+        pilihan = readInt("Pilih: ");
 
         if (pilihan == 1) {
             InfoMahasiswa m;
             cout << "NIM: "; getline(cin, m.nim);
             cout << "Nama: "; getline(cin, m.nama);
-            cout << "Semester: "; cin >> m.semester;
-            cout << "IPK: "; cin >> m.ipk;
+            m.semester = readInt("Semester: ");
+            m.ipk = readDouble("IPK: ");
             insertLastParent(kampus, m);
             cout << "Mahasiswa berhasil ditambahkan.\n";
         } else if (pilihan == 2) {
             InfoMatakuliah mk;
             cout << "Kode Mata Kuliah: "; getline(cin, mk.kodeMK);
             cout << "Nama Mata Kuliah: "; getline(cin, mk.namaMK);
-            cout << "Jumlah SKS: "; cin >> mk.sks;
-            cout << "Kapasitas Maksimal: "; cin >> mk.kapasitas;
+            mk.sks = readInt("Jumlah SKS: ");
+            mk.kapasitas = readInt("Kapasitas Maksimal: ");
             insertLastChild(kampus, mk);
             cout << "Mata kuliah berhasil ditambahkan.\n";
         } else if (pilihan == 3) {
@@ -73,7 +97,7 @@ int main() {
             if (insertRelation(kampus, nim, kode, krs)) {
                 cout << "Relasi KRS berhasil dibuat.\n";
             } else {
-                cout << "Gagal! Pastikan NIM dan Kode Mata Kuliah valid.\n";
+                cout << "Gagal! Pastikan NIM dan Kode MK valid serta belum terduplikasi.\n";
             }
         } else if (pilihan == 4) {
             showAllParent(kampus);
@@ -108,28 +132,22 @@ int main() {
         } else if (pilihan == 9) {
             string nim;
             cout << "NIM Mahasiswa yang dihapus: "; getline(cin, nim);
-            if (deleteParent(kampus, nim)) {
-                cout << "Mahasiswa dan seluruh relasi KRS-nya berhasil dihapus.\n";
-            } else {
-                cout << "Mahasiswa tidak ditemukan.\n";
-            }
+            cout << (deleteParent(kampus, nim)
+                ? "Mahasiswa dan seluruh relasi KRS-nya berhasil dihapus.\n"
+                : "Mahasiswa tidak ditemukan.\n");
         } else if (pilihan == 10) {
             string kode;
             cout << "Kode Mata Kuliah yang dihapus: "; getline(cin, kode);
-            if (deleteChild(kampus, kode)) {
-                cout << "Mata kuliah dan semua relasinya berhasil dihapus.\n";
-            } else {
-                cout << "Mata kuliah tidak ditemukan.\n";
-            }
+            cout << (deleteChild(kampus, kode)
+                ? "Mata kuliah dan semua relasinya berhasil dihapus.\n"
+                : "Mata kuliah tidak ditemukan.\n");
         } else if (pilihan == 11) {
             string nim, kode;
             cout << "NIM Mahasiswa: "; getline(cin, nim);
             cout << "Kode Mata Kuliah: "; getline(cin, kode);
-            if (deleteRelation(kampus, nim, kode)) {
-                cout << "Relasi KRS berhasil dihapus.\n";
-            } else {
-                cout << "Relasi tidak ditemukan.\n";
-            }
+            cout << (deleteRelation(kampus, nim, kode)
+                ? "Relasi KRS berhasil dihapus.\n"
+                : "Relasi tidak ditemukan.\n");
         } else if (pilihan == 12) {
             string nim, kode;
             cout << "NIM Mahasiswa: "; getline(cin, nim);
@@ -157,24 +175,19 @@ int main() {
             string kode;
             cout << "Masukkan Kode Mata Kuliah: "; getline(cin, kode);
             int hasil = countRelationOfChild(kampus, kode);
-            if (hasil == -1) {
-                cout << "Mata kuliah tidak ditemukan.\n";
-            } else {
-                cout << "Jumlah mahasiswa yang mengambil " << kode << " : " << hasil << " mahasiswa.\n";
-            }
+            if (hasil == -1) cout << "Mata kuliah tidak ditemukan.\n";
+            else cout << "Jumlah mahasiswa yang mengambil " << kode << " : " << hasil << " mahasiswa.\n";
         } else if (pilihan == 18) {
-            int kosong = countChildWithoutRelation(kampus);
-            cout << "Jumlah mata kuliah yang belum diambil mahasiswa mana pun: " << kosong << " mata kuliah.\n";
+            cout << "Jumlah mata kuliah yang belum diambil mahasiswa mana pun: "
+                 << countChildWithoutRelation(kampus) << " mata kuliah.\n";
         } else if (pilihan == 19) {
             string nim, kodeLama, kodeBaru;
             cout << "NIM Mahasiswa: "; getline(cin, nim);
             cout << "Kode Mata Kuliah Lama: "; getline(cin, kodeLama);
             cout << "Kode Mata Kuliah Baru: "; getline(cin, kodeBaru);
-            if (editRelation(kampus, nim, kodeLama, kodeBaru)) {
-                cout << "Relasi KRS berhasil diperbarui ke " << kodeBaru << ".\n";
-            } else {
-                cout << "Gagal memperbarui relasi! Pastikan NIM, kode lama, dan kode baru valid serta belum terduplikasi.\n";
-            }
+            cout << (editRelation(kampus, nim, kodeLama, kodeBaru)
+                ? "Relasi KRS berhasil diperbarui ke " + kodeBaru + ".\n"
+                : "Gagal memperbarui relasi! Cek NIM, kode lama, kode baru, dan duplikasi.\n");
         } else if (pilihan == 20) {
             string nim;
             cout << "Masukkan NIM Mahasiswa: "; getline(cin, nim);
@@ -184,4 +197,3 @@ int main() {
 
     return 0;
 }
-```[cite: 17]
